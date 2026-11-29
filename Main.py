@@ -20,34 +20,51 @@ with open(r"Schedule 2026-2027.csv", "r") as f:
         startDate = dt.date(int(match.group(5)), int(match.group(1)), int(match.group(2)))
         endDate = dt.date(int(match.group(5)), int(match.group(3)), int(match.group(4)))
 
-        # print(f"{startDate} - {endDate}")
+        # when the year rolls over, the week starting on december and ending in January will have the wrong year
+        # (Steven puts in only one year, and in this case is the new year)
+        if endDate.month < startDate.month:
+            startDate = startDate.replace(year= startDate.year - 1)
 
         for i, col in enumerate(line):
-            if "Olavarry" in col:
-                print(line[0], col, header[i])
+            if "Olavarry" not in col:
+                continue
 
-                # in some cases like Fret, they only work a single day or a small range of days within the week.
-                # this is shown as <name> <startday>-<endDay> or <name> <day>
-                # we'll have to trust this format is consistent
-                pattern = r"(Olavarry)( +)?(\d+)?(-)?(\d+)?"
-                                
-                match = re.search(pattern, col)
+            print(line[0], col, header[i])
 
-                if match.group(3) is not None:
-                    newStart = int(match.group(3))
-                    if startDate.day > newStart:
-                        startDate = endDate.replace(day=newStart)
-                    else:
-                        startDate = startDate.replace(day=newStart)
+            # in some cases like Fret, they only work a single day or a subset of days within the week.
+            # this is shown as <name> <startday>-<endDay> or <name> <day>
+            # we'll have to trust this format is consistent
+            pattern = r"(Olavarry)( +)?(\d+)?"
 
-                if match.group(5) is not None:
-                    newEnd = int(match.group(5))
-                    if endDate.day < newEnd:
-                        endDate = startDate.replace(day=newEnd)
-                    else:
-                        endDate = endDate.replace(day=newEnd)
+            pattern1 = r"(Olavarry)( +)(\d+)(;|$|\s)()" # this matches only "Olavarry ##", expecting end of the line, ";", or whitespace at the end
+            pattern2 = r"(Olavarry)( +)(\d+)(-)(\d+)" # this matches only "Olavarry ##-##"
+                            
+            match = re.findall(pattern1, col) + re.findall(pattern2, col)
 
+            if len(match) == 0:
                 print(startDate, endDate)
+                continue
+
+            for item in match:
+            
+                if item[2] != "":
+                    newStart = int(item[2])
+                    if startDate.day > newStart:
+                        newStartDate = endDate.replace(day=newStart)
+                    else:
+                        newStartDate = startDate.replace(day=newStart)
+
+                if item[4] != "":
+                    newEnd = int(item[4])
+                    if endDate.day < newEnd:
+                        newEndDate = startDate.replace(day=newEnd)
+                    else:
+                        newEndDate = endDate.replace(day=newEnd)
+                else:
+                    newEndDate = newStartDate
+                    
+                print(newStartDate, newEndDate)
+
 
 
 
