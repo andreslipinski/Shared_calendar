@@ -2,8 +2,12 @@ import csv
 import re
 import datetime as dt
 
-with open(r"Schedule 2026-2027.csv", "r") as f:
-    data = csv.reader(f)
+output = open("Output.csv", "w", newline='')
+writer = csv.writer(output)
+writer.writerow(["Subject", "Start Date", "End Date", "All Day Event"])
+
+with open(r"Schedule 2026-2027.csv", "r") as input:
+    data = csv.reader(input)
     # reader is not addressable like a list, it doesn't load the entire csv into memory. It'll go line by line using next() or using a for loop
     next(data) # skip first line
     header = next(data) # second line will have the headers
@@ -34,15 +38,14 @@ with open(r"Schedule 2026-2027.csv", "r") as f:
             # in some cases like Fret, they only work a single day or a subset of days within the week.
             # this is shown as <name> <startday>-<endDay> or <name> <day>
             # we'll have to trust this format is consistent
-            pattern = r"(Olavarry)( +)?(\d+)?"
-
             pattern1 = r"(Olavarry)( +)(\d+)(;|$|\s)()" # this matches only "Olavarry ##", expecting end of the line, ";", or whitespace at the end
             pattern2 = r"(Olavarry)( +)(\d+)(-)(\d+)" # this matches only "Olavarry ##-##"
                             
             match = re.findall(pattern1, col) + re.findall(pattern2, col)
 
             if len(match) == 0:
-                print(startDate, endDate)
+                # google calendar wants the end date to be one day after the actual event
+                writer.writerow([header[i], startDate, endDate + dt.timedelta(days=1), "True"])
                 continue
 
             for item in match:
@@ -64,7 +67,9 @@ with open(r"Schedule 2026-2027.csv", "r") as f:
                     newEndDate = newStartDate
                     
                 print(newStartDate, newEndDate)
+                writer.writerow([header[i], newStartDate, newEndDate + dt.timedelta(days=1), "True"])
 
+output.close()
 
 
 
