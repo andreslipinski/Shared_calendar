@@ -16,3 +16,21 @@ testStr = r"Olavarry"
 res = re.findall(pattern1, testStr) + re.findall(pattern2, testStr)
 print(res)
 print(len(res))
+
+# date is expected as (m)m/(d)d-(m)m/(d)d yyyyy, but if there is more than one space or a forward slash the regex won't match
+# I added a non-capture group before the year to catch this. The non-capture group does not appear on match.groups(), so it
+# wont' affect the indexing I used before.
+pattern3 = (r"(\d+)/(\d+)-(\d+)/(\d+)(?:\s+|/)(\d{4})")
+testStr = r"8/24-8/30 2026 IM Boards 25,27"
+match = re.search(pattern3, testStr)
+print(match.groups())
+
+testStr = r"8/24-8/30/2026"
+match = re.search(pattern3, testStr)
+print(match.groups())
+
+testStr = r"8/24-8/30  2026"
+match = re.search(pattern3, testStr)
+print(match.groups())
+
+

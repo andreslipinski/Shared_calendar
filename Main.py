@@ -16,11 +16,11 @@ with open(r"Schedule 2026-2027.csv", "r") as input:
 
     # this for loop will start at line 3, since we used next to skip the first 2
     for line in data:
-        pattern = (r"(\d+)/(\d+)-(\d+)/(\d+) (\d{4})")
-        match = re.search(pattern,line[0])
-
         if line[0] == "":
             continue
+
+        pattern = (r"(\d+)/(\d+)-(\d+)/(\d+)(?:\s+|/)(\d{4})")
+        match = re.search(pattern,line[0])
 
         if match is None:
             print(f"Fail - Original string: {line}")
