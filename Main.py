@@ -12,10 +12,15 @@ with open(r"Schedule 2026-2027.csv", "r") as input:
     next(data) # skip first line
     header = next(data) # second line will have the headers
 
+    totals = dict.fromkeys(header, 0)
+
     # this for loop will start at line 3, since we used next to skip the first 2
     for line in data:
         pattern = (r"(\d+)/(\d+)-(\d+)/(\d+) (\d{4})")
         match = re.search(pattern,line[0])
+
+        if line[0] == "":
+            continue
 
         if match is None:
             print(f"Fail - Original string: {line}")
@@ -33,7 +38,7 @@ with open(r"Schedule 2026-2027.csv", "r") as input:
             if "Olavarry" not in col:
                 continue
 
-            print(line[0], col, header[i])
+            # print(line[0], col, header[i])
 
             # in some cases like Fret, they only work a single day or a subset of days within the week.
             # this is shown as <name> <startday>-<endDay> or <name> <day>
@@ -45,7 +50,9 @@ with open(r"Schedule 2026-2027.csv", "r") as input:
 
             if len(match) == 0:
                 # google calendar wants the end date to be one day after the actual event
-                writer.writerow([header[i], startDate, endDate + dt.timedelta(days=1), "True"])
+                endDate += dt.timedelta(days=1)
+                writer.writerow([header[i], startDate, endDate, "True"])
+                totals[header[i]] += (endDate - startDate).days
                 continue
 
             for item in match:
@@ -65,9 +72,13 @@ with open(r"Schedule 2026-2027.csv", "r") as input:
                         newEndDate = endDate.replace(day=newEnd)
                 else:
                     newEndDate = newStartDate
-                    
-                print(newStartDate, newEndDate)
-                writer.writerow([header[i], newStartDate, newEndDate + dt.timedelta(days=1), "True"])
+
+                newEndDate += dt.timedelta(days=1)                    
+                writer.writerow([header[i], newStartDate, newEndDate, "True"])
+                totals[header[i]] += (newEndDate - newStartDate).days
+
+    print(totals)
+    print(f"Total shifts = {sum(totals.values())}")
 
 output.close()
 
