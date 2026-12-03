@@ -6,7 +6,7 @@ output = open("Output.csv", "w", newline='')
 writer = csv.writer(output)
 writer.writerow(["Subject", "Start Date", "End Date", "All Day Event"])
 
-with open(r"Schedule 2026-2027.csv", "r") as input:
+with open(r"Schedule 2026-2027 update.csv", "r") as input:
     data = csv.reader(input)
     # reader is not addressable like a list, it doesn't load the entire csv into memory. It'll go line by line using next() or using a for loop
     next(data) # skip first line
