@@ -77,12 +77,20 @@ with open(r"Schedule 2026-2027 update.csv", "r") as input:
                 writer.writerow([header[i], newStartDate, newEndDate, "True"])
                 totals[header[i]] += (newEndDate - newStartDate).days
 
-    print(totals)
-    print(f"Total shifts = {sum(totals.values())}")
-
 output.close()
 
+print(totals)
+print(f"Total shifts = {sum(totals.values())}")
 
+with open("Summary.csv", "w", newline='') as output:
+    writer = csv.writer(output)
+    writer.writerow(["Team", "Shifts"])
+
+    for key in list(totals.keys())[1:]:
+        writer.writerow([key, totals[key]])
+
+    writer.writerow([])
+    writer.writerow(["Total shifts", sum(totals.values())])
 
 
 
